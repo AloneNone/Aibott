@@ -1,0 +1,57 @@
+plugins {
+	id 'fabric-loom' version '1.6-SNAPSHOT'
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	// Baritone is consumed as a local jar (see /libs and README.md) rather than
+	// a remote Maven coordinate, because Baritone's JitPack build does not
+	// reliably publish the same "-api-fabric" classifier used by the official
+	// GitHub release assets. Drop the official release jar in /libs instead.
+	mavenCentral()
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+	// Baritone API + implementation, compile-only: the SAME jar must also be
+	// present in the user's `mods/` folder at runtime, providing the actual
+	// Baritone mod. We don't want to shade/duplicate it into our own jar.
+	modCompileOnly files("libs/baritone-api-fabric-1.11.2.jar")
+	modLocalRuntime files("libs/baritone-api-fabric-1.11.2.jar")
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	from("LICENSE") {
+		rename { "${it}_${base.archivesName.get()}" }
+	}
+}
