@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "aibot",
+	"version": "${version}",
+	"name": "AIBot Companion",
+	"description": "Chat-commanded assistant that mines, fights, follows, protects, and equips using Baritone pathfinding plus Groq LLM command understanding.",
+	"authors": ["you"],
+	"contact": {},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.aibot.AIBotMod"
+		]
+	},
+	"mixins": [],
+	"depends": {
+		"fabricloader": ">=0.15.11",
+		"minecraft": "~1.21.1",
+		"java": ">=21"
+	}
+}
